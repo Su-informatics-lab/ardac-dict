@@ -64,7 +64,15 @@ properties:
     - ml
     - Collection Kit
   specimen_type:
-    description: Term to describe type of sample collection.
+    description: The biological specimen this aliquot was prepared from. This records
+      what was in the tube and nothing else - not the treatment arm, not the assay.
+      Anakinra is present in this list but is NOT a specimen type; the aliquots
+      carrying it are serum, and the value was being used to flag the anakinra
+      treatment arm. It is retained only until those records are corrected to Serum,
+      and must not be used for new data. The clinical point behind it is real - the
+      IL-1RA immunoassay cannot distinguish endogenous IL-1RA from administered
+      anakinra - but that belongs in molecular_test.test_method or on the treatment
+      arm, not here.
     enum:
     - Platelet Poor Plasma
     - HCl Acidified Plasma

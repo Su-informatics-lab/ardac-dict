@@ -43,8 +43,8 @@ properties:
     - string
     - 'null'
   days_to_test:
-    description: Number of days between the date used for index and the date of the
-      laboratory test.
+    description: Number of days from the index date - study enrollment, see
+      case.index_date - to the date the AUDIT instrument was administered.
     type:
     - number
     - 'null'

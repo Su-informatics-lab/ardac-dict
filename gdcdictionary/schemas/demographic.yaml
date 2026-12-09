@@ -143,8 +143,14 @@ properties:
     - number
     - 'null'
   days_to_death:
-    description: Number of days between the date used for index and the date from
-      a person's date of death represented as a calculated number of days.
+    description: Number of days from the screening date to the date of death. This is
+      NOT the same quantity as case.days_to_death, which is counted from study
+      enrollment, and the two differ by each subject's screening-to-enrollment gap -
+      usually zero or one day, occasionally more. Use case.days_to_death, which is the
+      authoritative value and the one consistent with case.index_date. This property
+      is populated only for subjects known to have died, whereas the case value is
+      populated for everyone as a time-to-event-or-censoring clock. Retained for
+      traceability; expected to be dropped or regenerated from the case node.
     type:
     - number
   year_of_death:

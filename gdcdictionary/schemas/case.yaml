@@ -57,14 +57,23 @@ properties:
     type:
     - string
   days_to_consent:
-    description: Number of days between the date used for index and the date the subject
-      consent was obtained for participation in the study.
+    description: Number of days from the index date - study enrollment, see index_date -
+      to the date consent was obtained. Because enrollment is the anchor and consent
+      usually precedes or coincides with it, this value is normally zero or negative.
+      Not populated in the current ARDaC release.
     type:
     - number
   index_date:
-    description: The text term used to describe the reference or anchor date used
-      when for date obfuscation, where a single date is obscurred by creating one
-      or more date ranges in relation to this date.
+    description: The anchor event that day 0 is measured from. Every days_to_ value
+      on this case and on its child nodes is counted from this event, so it is the
+      reference that makes those values interpretable. For ARDaC this is Study
+      Enrollment on all cases, decided by Dr. Wanzhu Tu, and it resolves to the
+      enrollment date fields in the source data - obs_enrolldat for the observational
+      study and rct_enrollrctdat for the randomised trial. Enrollment is not the same
+      as consent, which has its own fields (obs_rficdat, rct_rficdat); the two are
+      often the same day but not always, and the enrollment fields are the ones used.
+      Note that this property records the anchor event, not the date itself, which is
+      withheld as identifying information.
     enum:
     - Diagnosis
     - First Patient Visit
@@ -129,45 +138,111 @@ properties:
     - Low(<=25)
     - High(>25)
   vital_status:
-    description: Vital status of the patient.
+    description: Vital status of the patient at last contact, derived from the ALIVE
+      field in OBS_SUBJECTS / RCT_SUBJECTS. This is a status at last contact, not at a
+      fixed horizon, so Alive here can reflect very different follow-up lengths - use
+      days_180_survival for six-month survival, which is the designated headline
+      outcome, and pair this field with days_to_death for any time-to-event analysis.
+      The case node owns this property; any copy on demographic is derived from it and
+      is not an independent source.
     enum:
     - alive
     - dead
     - Unknown
+  baseline_meld_score:
+    description: MELD score at the baseline visit, carried from follow_up.meld_score
+      on the follow_up whose visit_day is 0. Defined against visit_day 0 rather than
+      the index date, because visit_day 0 is an anchor present in the data. Blank
+      where no MELD was recorded at the baseline visit; blank means not collected and
+      is not the same as a score of zero. This is not the randomisation stratum -
+      rct_meld_strata was assigned from the MELD at randomisation, which is a
+      different quantity and does not always agree with the baseline visit value.
+      This is the original MELD - not MELD-Na and not MELD 3.0 - computed as
+      3.78 x ln(bilirubin) + 11.2 x ln(INR) + 9.57 x ln(creatinine) + 6.43, with each
+      input floored at 1.0. Values are stored RAW AND UNCAPPED. The 6 to 40 range
+      often quoted for MELD is an organ-allocation convention, not a property of the
+      equation, which has no ceiling; a score above 40 is the equation's unclamped
+      output and is retained rather than capped, so that the information it carries is
+      not lost (decision by Dr. Wanzhu Tu, 2026-12-09, citing PMID 28483678). The
+      creatinine cap at 4.0 mg/dL was likewise not applied. A small number of values
+      above 40 do not reproduce from the bilirubin, INR and creatinine recorded at the
+      same visit and may reflect a calculation or unit error at source; these are also
+      stored raw rather than silently corrected. Scores below 6 are not valid MELD
+      values and are recorded as blank, meaning not calculated.
+    type:
+    - number
   days_to_death:
-    description: How many days from index date to death.
+    description: Time from index date to death or to last known alive, in days. This
+      is a time-to-event-or-censoring value and is populated for every case,
+      including living patients, so it must not be used to identify or count deaths -
+      use vital_status for that. Note that demographic.days_to_death is a different
+      quantity, populated only for patients who died.
     type:
     - number
   aki_status:
-    description: Aki status of the patient.
+    description: Acute kidney injury (yes/no), as determined by the site investigator
+      according to local clinical practice. No uniform diagnostic criterion (for
+      example KDIGO, AKIN or RIFLE) was specified by the protocol, so this field
+      pools site-level judgements and the criterion behind any individual value is
+      not recorded. Wording approved by Dr. Wanzhu Tu, 2026-12-09. Note that Unknown
+      currently carries two different meanings - cases never ascertained by study
+      design, and cases where ascertainment was attempted and failed - which are not
+      distinguishable in this field.
     enum:
     - 'Yes'
     - 'No'
     - Unknown
   days_to_aki:
-    description: How many days from index date to aki.
+    description: Time from index date to acute kidney injury or to last assessment
+      without it, in days. This is a time-to-event-or-censoring value and is
+      populated for every case, including those whose aki_status is No or Unknown, so
+      it must not be used to identify or count acute kidney injury events - use
+      aki_status for that.
     type:
     - number
   days_90_survival:
-    description: 90 days survival.
+    description: Survival status at 90 days, derived. Set to dead when vital_status
+      is dead and days_to_death is less than 90; set to alive when vital_status is
+      dead and days_to_death is 90 or more, or when vital_status is alive and
+      days_to_death is 90 or more; set to Unknown when vital_status is alive and
+      days_to_death is less than 90 (the case was censored before the window closed),
+      or when vital_status is Unknown. Unknown here means administrative censoring -
+      the case was alive at last contact and was not followed to day 90 - and not
+      unknown vital status. See days_180_survival, which is the designated headline
+      survival outcome.
     enum:
     - alive
     - dead
     - Unknown
   days_180_survival:
-    description: 180 days survival.
+    description: Survival status at 180 days, derived by the same rule as
+      days_90_survival with a 180 day window. This is the designated headline survival
+      outcome for ARDaC - six-month survival is the outcome most commonly reported in
+      alcoholic hepatitis (Dr. Wanzhu Tu, 2026-12-09). Read the Unknown value with
+      care: it means the case was alive at last contact but was not followed to day
+      180, which is administrative censoring, not unknown vital status. Only 523 of
+      1,280 cases have 180 days of follow-up, so Unknown is the largest category here
+      and cannot be reduced by further data collection. Use vital_status for whether a
+      patient is known to have died, and days_to_death with vital_status as a
+      time-to-event pair for any survival analysis.
     enum:
     - alive
     - dead
     - Unknown
   days_90_aki:
-    description: 90 days aki.
+    description: Acute kidney injury status at 90 days, derived. Set to Yes when
+      aki_status is Yes and days_to_aki is less than 90; set to No when aki_status is
+      Yes and days_to_aki is 90 or more, or when aki_status is No and days_to_aki is
+      90 or more; set to Unknown when aki_status is No and days_to_aki is less than
+      90 (the case was censored before the window closed), or when aki_status is
+      Unknown.
     enum:
     - 'Yes'
     - 'No'
     - Unknown
   days_180_aki:
-    description: 180 days aki.
+    description: Acute kidney injury status at 180 days, derived by the same rule as
+      days_90_aki with a 180 day window.
     enum:
     - 'Yes'
     - 'No'
