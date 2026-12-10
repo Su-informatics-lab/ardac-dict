@@ -205,11 +205,16 @@ properties:
       is dead and days_to_death is less than 90; set to alive when vital_status is
       dead and days_to_death is 90 or more, or when vital_status is alive and
       days_to_death is 90 or more; set to Unknown when vital_status is alive and
-      days_to_death is less than 90 (the case was censored before the window closed),
-      or when vital_status is Unknown. Unknown here means administrative censoring -
-      the case was alive at last contact and was not followed to day 90 - and not
-      unknown vital status. See days_180_survival, which is the designated headline
-      survival outcome.
+      days_to_death is less than 90, or when vital_status is Unknown. Unknown
+      therefore has two distinct causes and they must not be pooled: administrative
+      censoring, where the case was alive at last contact but was not followed to
+      day 90, and genuinely unknown vital status, where survival at day 90 cannot be
+      determined at all. Distinguish them by reading vital_status alongside this
+      field - censored cases are alive there, undetermined cases are Unknown. In this
+      release only the first cause occurs: vital_status is alive for 1,003 cases and
+      dead for 277, with no Unknown, so all 308 Unknown values here are administrative
+      censoring. Do not assume that holds in a later release. See days_180_survival,
+      which is the designated headline survival outcome.
     enum:
     - alive
     - dead
@@ -219,12 +224,16 @@ properties:
       days_90_survival with a 180 day window. This is the designated headline survival
       outcome for ARDaC - six-month survival is the outcome most commonly reported in
       alcoholic hepatitis (Dr. Wanzhu Tu, 2026-12-09). Read the Unknown value with
-      care: it means the case was alive at last contact but was not followed to day
-      180, which is administrative censoring, not unknown vital status. Only 523 of
-      1,280 cases have 180 days of follow-up, so Unknown is the largest category here
-      and cannot be reduced by further data collection. Use vital_status for whether a
-      patient is known to have died, and days_to_death with vital_status as a
-      time-to-event pair for any survival analysis.
+      care: as in days_90_survival it has two distinct causes, administrative
+      censoring and genuinely unknown vital status, which must not be pooled.
+      Distinguish them by reading vital_status alongside this field. In this release
+      only administrative censoring occurs, since vital_status has no Unknown values,
+      so all 539 Unknown values here are cases alive at last contact that were not
+      followed to day 180. Only 523 of 1,280 cases have 180 days of follow-up, so
+      Unknown is the largest category here and administrative censoring cannot be
+      reduced by further data collection. Use vital_status for whether a patient is
+      known to have died, and days_to_death with vital_status as a time-to-event pair
+      for any survival analysis.
     enum:
     - alive
     - dead
