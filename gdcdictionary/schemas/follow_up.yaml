@@ -51,8 +51,10 @@ properties:
     - string
     - 'null'
   days_to_follow_up:
-    description: Number of days between the date used for index and the date of the
-      patient's last follow-up appointment or contact.
+    description: Number of days from the index date - study enrollment, see
+      case.index_date - to this follow-up contact. In the current ARDaC data this
+      agrees with visit_day on every baseline record, so the two are not independent
+      measures of the same thing.
     type:
     - number
     - 'null'
@@ -62,8 +64,13 @@ properties:
     - string
     - 'null'
   visit_day:
-    description: Number of days between the baseline and when the visit is scheduled
-      according to the protocol. Equivalent to the visit.
+    description: The protocol-scheduled study day for this visit, counted from
+      baseline. Baseline is study enrollment, the same anchor as case.index_date, so
+      visit_day 0 is the enrollment visit. This is the scheduled day, not the day the
+      visit actually happened; use days_to_follow_up for the actual contact. Baseline
+      values carried on the case node, such as baseline_meld_score, are defined
+      against visit_day 0 rather than against the index date, because visit_day 0 is
+      an anchor present in the data.
     enum:
     - '0'
     - '3'
@@ -381,8 +388,17 @@ properties:
     description: Fibroscan fibrosis result in kilopascals (kPa).
     type:
     - number
-  firbro_e_iqr:
+  fibro_e_iqr:
     description: Fibroscan fibrosis interquartile range.
+    type:
+    - number
+  firbro_e_iqr:
+    description: 'DEPRECATED - misspelling of fibro_e_iqr, retained only so that
+      submissions written against dictionary 2.5.1 and earlier are not rejected while
+      they migrate. Do not use in new submissions and do not populate: fibro_e_iqr is
+      the correct property. No record in the commons has ever carried a value here.
+      Scheduled for removal in the release after the correct name has been confirmed
+      in use by every submitter.'
     type:
     - number
   fibro_probe:
@@ -391,8 +407,17 @@ properties:
     - M
     - XL
     - Not Reported
-  firbro_valid_number:
+  fibro_valid_number:
     description: Number of valid measurements in the fibroscan.
+    type:
+    - number
+  firbro_valid_number:
+    description: 'DEPRECATED - misspelling of fibro_valid_number, retained only so
+      that submissions written against dictionary 2.5.1 and earlier are not rejected
+      while they migrate. Do not use in new submissions and do not populate:
+      fibro_valid_number is the correct property. No record in the commons has ever
+      carried a value here. Scheduled for removal in the release after the correct
+      name has been confirmed in use by every submitter.'
     type:
     - number
   fibro_total_number:
@@ -621,7 +646,20 @@ properties:
     type:
     - string
   meld_score:
-    description: Numerical value for MELD score.
+    description: MELD score at this visit. This is the original MELD - not MELD-Na and
+      not MELD 3.0 - computed as 3.78 x ln(bilirubin) + 11.2 x ln(INR) + 9.57 x
+      ln(creatinine) + 6.43, with each input floored at 1.0. Values are stored RAW AND
+      UNCAPPED. The 6 to 40 range usually quoted for MELD is an organ-allocation
+      convention rather than a property of the equation, which has no ceiling, so
+      scores above 40 are retained rather than capped (decision by Dr. Wanzhu Tu,
+      2026-12-09). The creatinine cap at 4.0 mg/dL was not applied either. Scores
+      below 6 are not valid MELD values and are recorded as blank, meaning not
+      calculated. Scores were calculated at the sites and entered by hand rather than
+      derived centrally from the laboratory values recorded in molecular_test, so a
+      value may not reproduce exactly from the bilirubin, INR and creatinine on the
+      same visit. In the TREAT studies the source columns were meld_score and
+      LD_meldscore, both the original MELD; TREAT-005 did not collect MELD at all, so
+      the field is blank throughout that study and that blank means not collected.
     type:
     - number
   child_pugh_score:
