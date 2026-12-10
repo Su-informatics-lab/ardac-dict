@@ -862,9 +862,9 @@ properties:
       Alkaline Phosphatase, Total Bilirubin, Direct Bilirubin, Total Protein, BUN, INR
       and Prothrombin Time - are superseded by their specimen-qualified forms and are
       retained only until the data has been migrated onto the new names. Do not use
-      them for new data. One concept takes one term: if two values in this list resolve
-      to the same standard concept, that is a defect rather than a synonym, unless they
-      differ by specimen.
+      them for new data. One concept takes one term, so if two values in this list
+      resolve to the same standard concept, that is a defect rather than a synonym,
+      unless they differ by specimen.
     enum:
     - 5-Hydroxyindoleacetic Acid
     - Absolute Neutrophil

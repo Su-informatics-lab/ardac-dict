@@ -206,15 +206,16 @@ properties:
       dead and days_to_death is 90 or more, or when vital_status is alive and
       days_to_death is 90 or more; set to Unknown when vital_status is alive and
       days_to_death is less than 90, or when vital_status is Unknown. Unknown
-      therefore has two distinct causes and they must not be pooled: administrative
-      censoring, where the case was alive at last contact but was not followed to
-      day 90, and genuinely unknown vital status, where survival at day 90 cannot be
-      determined at all. Distinguish them by reading vital_status alongside this
-      field - censored cases are alive there, undetermined cases are Unknown. In this
-      release only the first cause occurs: vital_status is alive for 1,003 cases and
-      dead for 277, with no Unknown, so all 308 Unknown values here are administrative
-      censoring. Do not assume that holds in a later release. See days_180_survival,
-      which is the designated headline survival outcome.
+      therefore has two distinct causes and they must not be pooled. One is
+      administrative censoring, where the case was alive at last contact but was not
+      followed to day 90. The other is genuinely unknown vital status, where survival
+      at day 90 cannot be determined at all. Distinguish them by reading vital_status
+      alongside this field - censored cases are alive there, undetermined cases are
+      Unknown. In this release only the first cause occurs, because vital_status is
+      alive for 1,003 cases and dead for 277 with no Unknown, so all 308 Unknown
+      values here are administrative censoring. Do not assume that holds in a later
+      release. See days_180_survival, which is the designated headline survival
+      outcome.
     enum:
     - alive
     - dead
@@ -224,7 +225,7 @@ properties:
       days_90_survival with a 180 day window. This is the designated headline survival
       outcome for ARDaC - six-month survival is the outcome most commonly reported in
       alcoholic hepatitis (Dr. Wanzhu Tu, 2026-12-09). Read the Unknown value with
-      care: as in days_90_survival it has two distinct causes, administrative
+      care, because as in days_90_survival it has two distinct causes, administrative
       censoring and genuinely unknown vital status, which must not be pooled.
       Distinguish them by reading vital_status alongside this field. In this release
       only administrative censoring occurs, since vital_status has no Unknown values,
