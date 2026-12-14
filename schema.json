@@ -221,8 +221,8 @@
     },
     "_settings.yaml": {
         "enable_case_cache": false,
-        "_dict_commit": "7fe114783d62df8237629dfa565ae8fe29e6bf17",
-        "_dict_version": "2.5.1-dp-backmerge-provisional"
+        "_dict_commit": "aa7ab43350dfbabfc7ab39c5919d5273c64af10a",
+        "_dict_version": "2.6.0"
     },
     "treatment.yaml": {
         "$schema": "http://json-schema.org/draft-04/schema#",
