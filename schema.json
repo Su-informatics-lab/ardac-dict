@@ -221,8 +221,8 @@
     },
     "_settings.yaml": {
         "enable_case_cache": false,
-        "_dict_commit": "5c7c2a034b8aa9097ebd4a8e1ebb3a56890b8e94",
-        "_dict_version": "2.5.1-dp-december-2026-model"
+        "_dict_commit": "7fe114783d62df8237629dfa565ae8fe29e6bf17",
+        "_dict_version": "2.5.1-dp-backmerge-provisional"
     },
     "treatment.yaml": {
         "$schema": "http://json-schema.org/draft-04/schema#",
@@ -779,7 +779,7 @@
         "category": "administrative",
         "program": "*",
         "project": "*",
-        "description": "Publication associated with a project or study. Bibliographic properties are PubMed/MEDLINE data elements; see _terms.yaml for the element name, the NLM DTD release that fixes it, and a citable reference. PubMed values and ARDaC decisions are held in separate properties.\n",
+        "description": "Publication associated with an ARDaC project. Bibliographic properties are PubMed/MEDLINE data elements; see _terms.yaml for the element name, the NLM DTD release that fixes it, and a citable reference. PubMed values and ARDaC decisions are held in separate properties.\n",
         "additionalProperties": false,
         "submittable": true,
         "validators": null,
@@ -798,14 +798,6 @@
                 "target_type": "project",
                 "multiplicity": "many_to_many",
                 "required": true
-            },
-            {
-                "name": "studies",
-                "backref": "publications",
-                "label": "refers_to",
-                "target_type": "study",
-                "multiplicity": "many_to_many",
-                "required": false
             }
         ],
         "required": [
@@ -1151,9 +1143,6 @@
             },
             "projects": {
                 "$ref": "_definitions.yaml#/to_many_project"
-            },
-            "studies": {
-                "$ref": "_definitions.yaml#/to_many"
             },
             "project_id": {
                 "$ref": "_definitions.yaml#/project_id"
