@@ -64,9 +64,15 @@ properties:
     type:
     - number
   index_date:
-    description: The anchor event that day 0 is measured from. Every days_to_ value
-      on this case and on its child nodes is counted from this event, so it is the
-      reference that makes those values interpretable. For ARDaC this is Study
+    description: The anchor event that day 0 is measured from. Almost every days_to_
+      value on this case and on its child nodes is counted from this event, so it is
+      the reference that makes those values interpretable. There is one documented
+      exception. demographic.days_to_death is counted from the screening date rather
+      than from this anchor, and the two differ by each subject's
+      screening-to-enrollment gap, usually zero or one day but occasionally more. Use
+      case.days_to_death for any interval that has to be consistent with this anchor;
+      the demographic copy is retained only for traceability and is expected to be
+      dropped or regenerated from the case node. For ARDaC this anchor is Study
       Enrollment on all cases, decided by Dr. Wanzhu Tu, and it resolves to the
       enrollment date fields in the source data - obs_enrolldat for the observational
       study and rct_enrollrctdat for the randomised trial. Enrollment is not the same

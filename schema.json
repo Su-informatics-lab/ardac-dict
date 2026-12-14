@@ -221,7 +221,7 @@
     },
     "_settings.yaml": {
         "enable_case_cache": false,
-        "_dict_commit": "aa7ab43350dfbabfc7ab39c5919d5273c64af10a",
+        "_dict_commit": "3c4c12a55f6bc7f44d8b0b0d2b3050bab4472401",
         "_dict_version": "2.6.0"
     },
     "treatment.yaml": {
@@ -6788,7 +6788,7 @@
                 ]
             },
             "index_date": {
-                "description": "The anchor event that day 0 is measured from. Every days_to_ value on this case and on its child nodes is counted from this event, so it is the reference that makes those values interpretable. For ARDaC this is Study Enrollment on all cases, decided by Dr. Wanzhu Tu, and it resolves to the enrollment date fields in the source data - obs_enrolldat for the observational study and rct_enrollrctdat for the randomised trial. Enrollment is not the same as consent, which has its own fields (obs_rficdat, rct_rficdat); the two are often the same day but not always, and the enrollment fields are the ones used. Note that this property records the anchor event, not the date itself, which is withheld as identifying information.",
+                "description": "The anchor event that day 0 is measured from. Almost every days_to_ value on this case and on its child nodes is counted from this event, so it is the reference that makes those values interpretable. There is one documented exception. demographic.days_to_death is counted from the screening date rather than from this anchor, and the two differ by each subject's screening-to-enrollment gap, usually zero or one day but occasionally more. Use case.days_to_death for any interval that has to be consistent with this anchor; the demographic copy is retained only for traceability and is expected to be dropped or regenerated from the case node. For ARDaC this anchor is Study Enrollment on all cases, decided by Dr. Wanzhu Tu, and it resolves to the enrollment date fields in the source data - obs_enrolldat for the observational study and rct_enrollrctdat for the randomised trial. Enrollment is not the same as consent, which has its own fields (obs_rficdat, rct_rficdat); the two are often the same day but not always, and the enrollment fields are the ones used. Note that this property records the anchor event, not the date itself, which is withheld as identifying information.",
                 "enum": [
                     "Diagnosis",
                     "First Patient Visit",
