@@ -810,6 +810,9 @@ properties:
     - Targeted Sequencing
     - WGS
     - WXS
+    - ELISA
+    - Immunoassay, NOS
+    - Multiplex Immunoassay
     - Unknown
     - Not Reported
   test_result:
@@ -843,13 +846,25 @@ properties:
     type:
     - number
   days_to_test:
-    description: Number of days between the date used for index and the date of the
-      laboratory test.
+    description: Number of days from the index date - study enrollment, see
+      case.index_date - to the date of the laboratory test.
     type:
     - number
   laboratory_test:
-    description: The text term used to describe the medical testing used to diagnose,
-      treat or further understand a patient's disease.
+    description: The laboratory test this record reports. ARDaC names tests with their
+      specimen - Serum Creatinine, Urine Creatinine - because the same analyte measured
+      in different specimens is a different test, and collapsing them loses information
+      that cannot be recovered. The specimen token follows the LOINC System axis, so it
+      maps onto the LOINC code rather than needing a translation step; the finer-grained
+      specimen stays on aliquot.specimen_type. Calculated results such as Estimated GFR
+      carry no specimen token, because they are computed rather than measured in a
+      specimen. Several unqualified names in this list - Creatinine, Albumin, ALT, AST,
+      Alkaline Phosphatase, Total Bilirubin, Direct Bilirubin, Total Protein, BUN, INR
+      and Prothrombin Time - are superseded by their specimen-qualified forms and are
+      retained only until the data has been migrated onto the new names. Do not use
+      them for new data. One concept takes one term, so if two values in this list
+      resolve to the same standard concept, that is a defect rather than a synonym,
+      unless they differ by specimen.
     enum:
     - 5-Hydroxyindoleacetic Acid
     - Absolute Neutrophil
@@ -914,6 +929,11 @@ properties:
     - Neutrophil Bands
     - Norepinephrine-Secreting
     - Normetanephrine-Secreting
+    - Plasma ACE
+    - Plasma Cystatin-C
+    - Plasma INR
+    - Plasma Prothrombin Time
+    - Plasma Renin
     - Platelets
     - Prothrombin Time
     - Prolymphocytes
@@ -921,12 +941,22 @@ properties:
     - Promyelocytes
     - Random Glucose
     - Segmented Neutrophil
+    - Serum AhR Activity
     - Serum Albumin
+    - Serum Alkaline Phosphatase
+    - Serum ALT
+    - Serum AST
     - Serum Creatinine
+    - Serum Direct Bilirubin
     - Serum Free Immunoglobulin Light Chain, Kappa
     - Serum Free Immunoglobulin Light Chain, Lambda
     - Serum Free Immunoglobulin Light Chain, NOS
+    - Serum IL-1RA
     - Serum Mesothelin
+    - Serum ORM1
+    - Serum Total Bilirubin
+    - Serum Total Protein
+    - Serum Urea Nitrogen
     - TAG-72
     - Testosterone
     - Total Bilirubin
@@ -952,6 +982,31 @@ properties:
     type:
     - string
     - 'null'
+  loinc_code:
+    description: LOINC code identifying the measurement as reported by the source,
+      in the form NNNNN-N. Records step 1 of the ontology mapping chain (source value
+      -> LOINC/SNOMED -> OMOP concept -> ARDaC property). Use the method-unqualified
+      code unless the source documents the assay method; a method-qualified code
+      asserts a method that has not been established. Record the method in
+      test_method instead. Leave blank where no LOINC code has been confirmed - do
+      not guess.
+    type:
+    - string
+  omop_concept_id:
+    description: OMOP standard concept identifier for this measurement, derived from
+      the confirmed LOINC code. Records step 2 of the ontology mapping chain. For
+      calculated measurements the concept is the generic one for the quantity, never
+      an equation-specific concept; the equation is recorded in test_method.
+    type:
+    - integer
+  test_method:
+    description: Assay method or calculation used to produce the value, recorded as
+      metadata rather than encoded in the choice of concept. For measured analytes
+      this is the assay (for example an immunoassay platform). For calculated values
+      this is the equation and its version (for example CKD-EPI 2021 for estimated
+      glomerular filtration rate). Leave blank where the method is not documented.
+    type:
+    - string
   test_unit:
     description: The unit for the test
     type:
